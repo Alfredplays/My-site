@@ -1,0 +1,19 @@
+{
+  "nextId": 2,
+  "events": [
+    {
+      "id": 1,
+      "createdAt": "2026-04-23T05:26:25.588Z",
+      "trade": {
+        "date": "2026-04-23",
+        "symbol": "EURUSD",
+        "side": "Long",
+        "invested": 1000,
+        "pnl": 25.5,
+        "risk": null,
+        "reward": null,
+        "sourceId": "manual-test-2"
+      }
+    }
+  ]
+}

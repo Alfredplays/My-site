@@ -1,0 +1,15 @@
+{
+  "name": "trade-scale-journal",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Trade journal with live market data and MT5 bridge support",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
