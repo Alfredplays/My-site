@@ -1,0 +1,282 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StayMate | Student Roommate Matching</title>
+    <meta
+      name="description"
+      content="StayMate helps verified students find compatible roommates and affordable rooms near campus."
+    >
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="StayMate home">
+          <span class="brand-mark">SM</span>
+          <span>
+            <strong>StayMate</strong>
+            <small>Student roommate matching</small>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="#hostels">Hostels</a>
+          <a href="#roommates">Roommates</a>
+          <a href="#shortlist">Shortlist</a>
+          <a href="#requests">Requests</a>
+        </nav>
+
+        <button class="account-pill" id="accountButton" type="button">Student access</button>
+      </header>
+
+      <main id="home">
+        <section class="hero-grid">
+          <div class="access-panel" id="accessPanel">
+            <p class="eyebrow">Campus access</p>
+            <h1>Find the right roommate, then find an affordable room together.</h1>
+            <p class="hero-copy">
+              Match by budget, values, habits, and campus area before you commit to sharing a room.
+            </p>
+
+            <form class="join-card" id="joinForm">
+              <label>
+                School email
+                <input id="emailInput" name="email" type="email" placeholder="studentfullname,indexnumber@ktu.edu.gh" autocomplete="email" required>
+                <span class="field-hint">Use your school email. KTU example: studentfullname,indexnumber@ktu.edu.gh</span>
+              </label>
+
+              <div class="code-row">
+                <label>
+                  Verification code
+                  <input id="codeInput" name="code" inputmode="numeric" placeholder="000000">
+                </label>
+                <button id="sendCodeButton" class="ghost-button" type="button">Send code</button>
+              </div>
+
+              <button class="primary-button" type="submit">Join StayMate</button>
+              <p class="form-note" id="joinStatus" role="status"></p>
+            </form>
+          </div>
+
+          <div class="hero-card">
+            <img
+              src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1100&q=82"
+              alt="Clean student room interior"
+            >
+            <div class="hero-card-caption">
+              <span>Best match</span>
+              <strong>GHS 3,200 / academic year</strong>
+              <small>8 min walk to campus</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="trust-strip" aria-label="Student housing priorities">
+          <div>
+            <strong id="hostelCount">0</strong>
+            <span>Hostels tracked</span>
+          </div>
+          <div>
+            <strong>GHS</strong>
+            <span>Budget-first comparison</span>
+          </div>
+          <div>
+            <strong>Match</strong>
+            <span>Roommate cost sharing</span>
+          </div>
+          <div>
+            <strong>Email</strong>
+          <span>School email access layer</span>
+          </div>
+        </section>
+
+        <section id="hostels" class="section hostels-section">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Affordable rooms</p>
+              <h2>Rooms you can split or afford alone.</h2>
+            </div>
+            <p>
+              Listings are sample data for the prototype. StayMate can launch at one school first, then expand campus by campus.
+            </p>
+          </div>
+
+          <div class="workspace">
+            <aside class="filters-panel">
+              <h3>Filters</h3>
+
+              <label>
+                Campus area
+                <select id="areaFilter">
+                  <option value="all">All areas</option>
+                  <option value="Main Gate">Main Gate</option>
+                  <option value="South Campus">South Campus</option>
+                  <option value="East Hostel Zone">East Hostel Zone</option>
+                  <option value="Tech Junction">Tech Junction</option>
+                </select>
+              </label>
+
+              <label>
+                Max yearly rent
+                <input id="budgetFilter" type="range" min="2000" max="10000" value="6500" step="250">
+                <span class="range-value" id="budgetValue">GHS 6,500</span>
+              </label>
+
+              <label>
+                Room type
+                <select id="roomFilter">
+                  <option value="all">Any room</option>
+                  <option value="Single">Single</option>
+                  <option value="Two in a room">Two in a room</option>
+                  <option value="Four in a room">Four in a room</option>
+                </select>
+              </label>
+
+              <label class="check-row">
+                <input id="verifiedFilter" type="checkbox">
+                Verified only
+              </label>
+            </aside>
+
+            <div class="results-area">
+              <div class="results-toolbar">
+                <label class="search-box">
+                  <span>Search</span>
+                  <input id="searchInput" placeholder="hostel, area, feature">
+                </label>
+                <select id="sortSelect" aria-label="Sort hostels">
+                  <option value="match">Best match</option>
+                  <option value="price">Lowest rent</option>
+                  <option value="distance">Closest to campus</option>
+                  <option value="rating">Highest rating</option>
+                </select>
+              </div>
+
+              <div class="hostel-grid" id="hostelGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="roommates" class="section roommate-section">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Roommate matching</p>
+              <h2>Split rent with a compatible student.</h2>
+            </div>
+            <p>
+              Roommate matching makes affordability practical. Students can find people with similar budgets, room preferences, values, and living habits.
+            </p>
+          </div>
+
+          <div class="roommate-workspace">
+            <form class="roommate-form" id="roommateForm">
+              <label>
+                Display name
+                <input name="name" placeholder="Ama" required>
+              </label>
+              <label>
+                Budget per academic year
+                <input name="budget" type="number" min="1000" max="12000" placeholder="3500" required>
+              </label>
+              <label>
+                Preferred area
+                <select name="area" required>
+                  <option>Main Gate</option>
+                  <option>South Campus</option>
+                  <option>East Hostel Zone</option>
+                  <option>Tech Junction</option>
+                  <option>Any affordable area</option>
+                </select>
+              </label>
+              <label>
+                Room preference
+                <select name="room" required>
+                  <option>Two in a room</option>
+                  <option>Four in a room</option>
+                  <option>Single but open to sharing</option>
+                </select>
+              </label>
+              <label>
+                Living style
+                <select name="style" required>
+                  <option>Quiet and study-focused</option>
+                  <option>Balanced social and study</option>
+                  <option>Flexible</option>
+                </select>
+              </label>
+              <button class="primary-button" type="submit">Create roommate profile</button>
+              <p class="form-note" id="roommateStatus" role="status"></p>
+            </form>
+
+            <div class="roommate-results">
+              <div class="match-toolbar">
+                <button class="chip-button active" type="button" data-match-filter="all">All matches</button>
+                <button class="chip-button" type="button" data-match-filter="budget">Lowest budget</button>
+                <button class="chip-button" type="button" data-match-filter="near">Near campus</button>
+              </div>
+              <div class="match-grid" id="matchGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="shortlist" class="section split-section">
+          <div>
+            <p class="eyebrow">Shortlist</p>
+            <h2>Saved hostel options.</h2>
+            <p class="section-copy">
+              Keep the best rooms together before you call, visit, or pay.
+            </p>
+          </div>
+          <div class="list-panel" id="shortlistPanel"></div>
+        </section>
+
+        <section id="requests" class="section split-section requests-section">
+          <div>
+            <p class="eyebrow">Viewing requests</p>
+            <h2>Track rooms you want to inspect.</h2>
+            <p class="section-copy">
+              For a real launch, this becomes booking, owner messaging, and fraud checks.
+            </p>
+          </div>
+          <div class="list-panel" id="requestsPanel"></div>
+        </section>
+
+        <section class="section partner-section">
+          <div class="partner-copy">
+            <p class="eyebrow">Supply side</p>
+            <h2>Hostel owners can submit rooms later.</h2>
+            <p>
+              The business can grow by onboarding verified hostel owners, checking rooms, standardizing photos, and ranking by affordability.
+            </p>
+          </div>
+
+          <form class="owner-form" id="ownerForm">
+            <label>
+              Hostel name
+              <input name="hostelName" required>
+            </label>
+            <label>
+              Area
+              <input name="area" required>
+            </label>
+            <label>
+              Starting rent
+              <input name="rent" type="number" min="0" required>
+            </label>
+            <button class="primary-button" type="submit">Save owner lead</button>
+            <p class="form-note" id="ownerStatus" role="status"></p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="hostel-dialog" id="hostelDialog">
+      <div id="dialogContent"></div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
