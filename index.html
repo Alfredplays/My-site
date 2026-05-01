@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trade Scale Journal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <h1>Trade Scale Journal</h1>
+        <p>Log trades, track performance, and run your risk process cleanly.</p>
+        <nav class="page-tabs" aria-label="App pages">
+          <button type="button" class="tab-btn active" data-page-btn="dashboard">Dashboard</button>
+          <button type="button" class="tab-btn" data-page-btn="analytics">Analytics</button>
+          <button type="button" class="tab-btn" data-page-btn="settings">Settings</button>
+        </nav>
+      </header>
+
+      <section id="page-dashboard" data-page="dashboard" class="page-section">
+        <section class="card hero-card">
+          <div class="section-heading hero-heading">
+            <div>
+              <h2>At a Glance</h2>
+              <p class="muted">The key numbers you usually want first.</p>
+            </div>
+            <div id="save-status" class="status-pill">Ready</div>
+          </div>
+          <div class="hero-stats">
+            <article>
+              <h3>This Week P/L</h3>
+              <p id="hero-week-pnl">$0.00</p>
+            </article>
+            <article>
+              <h3>This Week Trades</h3>
+              <p id="hero-week-count">0</p>
+            </article>
+            <article>
+              <h3>Win Rate</h3>
+              <p id="hero-win-rate">0%</p>
+            </article>
+            <article>
+              <h3>Total Saved Trades</h3>
+              <p id="hero-total-trades">0</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <h2>Add Trade</h2>
+              <p class="muted">Quick entry with reusable defaults.</p>
+            </div>
+            <button id="use-last-trade" type="button" class="secondary-btn">Use Last Trade Settings</button>
+          </div>
+          <div class="quick-actions">
+            <div class="quick-group">
+              <span class="quick-label">Quick Symbol</span>
+              <div class="chip-row">
+                <button type="button" class="chip-btn" data-symbol-chip="XAUUSD">XAUUSD</button>
+                <button type="button" class="chip-btn" data-symbol-chip="BTCUSD">BTCUSD</button>
+                <button type="button" class="chip-btn" data-symbol-chip="NAS100">NAS100</button>
+                <button type="button" class="chip-btn" data-symbol-chip="US30">US30</button>
+              </div>
+            </div>
+            <div class="quick-group">
+              <span class="quick-label">Quick Side</span>
+              <div class="chip-row">
+                <button type="button" class="chip-btn" data-side-chip="Long">Long</button>
+                <button type="button" class="chip-btn" data-side-chip="Short">Short</button>
+              </div>
+            </div>
+          </div>
+          <form id="trade-form" class="trade-form">
+            <label>
+              Date
+              <input id="date" name="date" type="date" required />
+            </label>
+            <label>
+              Symbol
+              <input id="symbol" name="symbol" type="text" placeholder="XAUUSD" required />
+            </label>
+            <label>
+              Side
+              <select id="side" name="side">
+                <option value="Long">Long</option>
+                <option value="Short">Short</option>
+              </select>
+            </label>
+            <label>
+              Amount Invested ($)
+              <input id="invested" name="invested" type="number" step="0.01" min="0" required />
+            </label>
+            <label>
+              Profit/Loss ($)
+              <input id="pnl" name="pnl" type="number" step="0.01" required />
+            </label>
+            <label>
+              Risk (R, optional)
+              <input id="risk" name="risk" type="number" step="0.01" min="0.01" />
+            </label>
+            <label>
+              Reward (R, optional)
+              <input id="reward" name="reward" type="number" step="0.01" min="0" />
+            </label>
+            <button type="submit">Save Trade</button>
+          </form>
+          <p id="trade-helper" class="muted small">Tip: risk and reward can be left blank if you just want fast logging.</p>
+        </section>
+
+        <section class="card">
+          <h2>Exness Paper Sync</h2>
+          <p class="muted">
+            Import your Exness/MT5 statement CSV to sync closed trades into this journal.
+          </p>
+          <form id="sync-form" class="sync-form">
+            <label>
+              Statement File (CSV or HTML)
+              <input id="statement-file" name="statementFile" type="file" accept=".csv,.txt,.html,.htm" required />
+            </label>
+            <label>
+              Default Invested ($) if missing
+              <input id="default-invested" name="defaultInvested" type="number" step="0.01" min="0" value="100" />
+            </label>
+            <button type="submit">Import Statement</button>
+          </form>
+          <div id="sync-status" class="muted small">No import yet.</div>
+          <hr />
+          <h3>Auto Sync</h3>
+          <p id="auto-sync-help" class="muted">
+            Live mode: connect MT5 bridge to <code id="bridge-endpoint">http://127.0.0.1:3000/api/bridge/ingest-trade</code> for instant sync.
+            Fallback mode: set a report folder for periodic report import when the server runs on your Windows PC.
+          </p>
+          <div id="deployment-mode-note" class="muted small">Checking runtime mode...</div>
+          <form id="auto-sync-form" class="sync-form">
+            <label>
+              Report Folder Path (optional fallback)
+              <input
+                id="reports-dir"
+                name="reportsDir"
+                type="text"
+                placeholder="C:\\Users\\HP\\Downloads"
+              />
+            </label>
+            <label>
+              Poll Every (seconds)
+              <input id="poll-seconds" name="pollSeconds" type="number" min="15" max="3600" value="60" />
+            </label>
+            <button id="start-auto-sync" type="submit">Start Auto Sync</button>
+            <button id="stop-auto-sync" type="button" class="danger">Stop</button>
+          </form>
+          <div id="auto-status" class="muted small">Auto sync is off.</div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <h2>Weekly Summary</h2>
+            <label class="compact">
+              Week Start
+              <input id="week-start" type="date" />
+            </label>
+          </div>
+          <div class="stats-grid">
+            <article>
+              <h3>Total Invested</h3>
+              <p id="stat-invested">$0.00</p>
+            </article>
+            <article>
+              <h3>Total Deposits</h3>
+              <p id="stat-deposits">$0.00</p>
+            </article>
+            <article>
+              <h3>Total Made</h3>
+              <p id="stat-made">$0.00</p>
+            </article>
+            <article>
+              <h3>Total P/L</h3>
+              <p id="stat-pnl">$0.00</p>
+            </article>
+            <article>
+              <h3>Avg Risk:Reward</h3>
+              <p id="stat-rr">0.00</p>
+            </article>
+          </div>
+          <div id="scale-alert" class="alert neutral">
+            Add trades to calculate your scale-up signal.
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Position Calculator</h2>
+          <form id="calculator-form" class="calc-form">
+            <label>
+              Account Balance ($)
+              <input id="calc-balance" type="number" min="0" step="0.01" value="1000" />
+            </label>
+            <label>
+              Risk Per Trade (%)
+              <input id="calc-risk-percent" type="number" min="0.1" max="20" step="0.1" value="1" />
+            </label>
+            <label>
+              Entry Price
+              <input id="calc-entry" type="number" min="0" step="0.0001" value="3400" />
+            </label>
+            <label>
+              Stop Loss Price
+              <input id="calc-stop" type="number" min="0" step="0.0001" value="3390" />
+            </label>
+            <label>
+              Target Price
+              <input id="calc-target" type="number" min="0" step="0.0001" value="3420" />
+            </label>
+            <button type="submit">Calculate</button>
+          </form>
+          <div class="calc-results">
+            <article>
+              <h3>Risk Amount</h3>
+              <p id="calc-risk-amount">$0.00</p>
+            </article>
+            <article>
+              <h3>Position Size (Units)</h3>
+              <p id="calc-position-size">0</p>
+            </article>
+            <article>
+              <h3>Planned R:R</h3>
+              <p id="calc-rr">0.00</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Gold/BTC Safety Meter</h2>
+          <p class="muted small">Educational signal helper only. Not financial advice. Live mode runs only when internet is available.</p>
+          <form id="meter-form" class="calc-form">
+            <label>
+              Asset
+              <select id="meter-asset">
+                <option value="XAUUSD">Gold (XAUUSD)</option>
+                <option value="BTCUSD">Bitcoin (BTCUSD)</option>
+                <option value="BOTH">Both (Gold + BTC)</option>
+              </select>
+            </label>
+            <label>
+              Trend Strength (0-100)
+              <input id="meter-trend" type="number" min="0" max="100" step="1" value="60" />
+            </label>
+            <label>
+              Volatility Risk (0-100)
+              <input id="meter-volatility" type="number" min="0" max="100" step="1" value="45" />
+            </label>
+            <label>
+              Session Quality (0-100)
+              <input id="meter-session" type="number" min="0" max="100" step="1" value="65" />
+            </label>
+            <label>
+              Macro Risk (0-100)
+              <input id="meter-macro" type="number" min="0" max="100" step="1" value="40" />
+            </label>
+            <button type="submit">Update Meter</button>
+          </form>
+          <div id="meter-market-status" class="muted small">Live market feed idle.</div>
+          <div id="internet-status" class="muted small">Internet status: checking...</div>
+          <div id="meter-session-label" class="muted small">Trading session: --</div>
+          <div class="meter-box">
+            <div class="meter-gauge">
+              <span class="gauge-label label-strong-sell">Strong sell</span>
+              <span class="gauge-label label-sell">Sell</span>
+              <span class="gauge-label label-neutral">Neutral</span>
+              <span class="gauge-label label-buy">Buy</span>
+              <span class="gauge-label label-strong-buy">Strong buy</span>
+              <svg id="meter-svg" viewBox="0 0 200 120" aria-label="Safety gauge">
+                <defs>
+                  <linearGradient id="meter-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ef4444" />
+                    <stop offset="55%" stop-color="#8b5cf6" />
+                    <stop offset="100%" stop-color="#2563eb" />
+                  </linearGradient>
+                </defs>
+                <path id="meter-bg-arc" d="M 10 110 A 90 90 0 0 1 190 110" />
+                <path id="meter-progress-arc" d="M 10 110 A 90 90 0 0 1 190 110" />
+                <line id="meter-needle" x1="100" y1="110" x2="100" y2="28" />
+                <circle cx="100" cy="110" r="5"></circle>
+              </svg>
+            </div>
+            <div class="meter-meta">
+              <p id="meter-score">Safety Score: 0/100</p>
+              <p id="meter-signal" class="muted">Signal: WAIT</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Voice Assistant</h2>
+          <p class="muted small">Ask by voice: "How much did I make this week?" or normal quick questions. Broader chat mode works only when internet is available.</p>
+          <div class="assistant-row">
+            <button id="assistant-mic" type="button">Start Listening</button>
+            <button id="assistant-stop" type="button" class="danger">Stop</button>
+          </div>
+          <div class="assistant-row">
+            <input id="assistant-question" type="text" placeholder="Type a question if voice misses it" />
+            <button id="assistant-ask" type="button" class="secondary-btn">Ask</button>
+          </div>
+          <div class="assistant-panel">
+            <p><strong>You:</strong> <span id="assistant-user-text">-</span></p>
+            <p><strong>Assistant:</strong> <span id="assistant-reply-text">Ready when you are.</span></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <h2>Trade Journal</h2>
+            <div class="journal-actions">
+              <select id="journal-filter" aria-label="Filter journal entries">
+                <option value="all">All Entries</option>
+                <option value="this-week">This Week</option>
+                <option value="wins">Wins Only</option>
+                <option value="losses">Losses Only</option>
+              </select>
+              <button id="clear-data" class="danger" type="button">Clear All</button>
+            </div>
+          </div>
+          <div id="journal-empty" class="empty-state hidden">
+            No trades yet. Add one above or import a statement to get started.
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Symbol</th>
+                  <th>Side</th>
+                  <th>Invested</th>
+                  <th>P/L</th>
+                  <th>R:R</th>
+                  <th>Type</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="journal-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-analytics" data-page="analytics" class="page-section hidden">
+        <section class="card">
+          <div class="section-heading">
+            <h2>Daily Performance</h2>
+            <p class="muted">Trade P/L by day (line + points)</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="performance-chart" aria-label="Daily performance chart"></canvas>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-settings" data-page="settings" class="page-section hidden">
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <h2>Settings</h2>
+              <p class="muted">Control microphone access, theme, and app date/time preferences.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <article class="settings-block">
+              <h3>Microphone</h3>
+              <p class="muted small">
+                The app can request browser microphone access here. Browser speech recognition usually listens to your current browser/system default mic.
+              </p>
+              <div class="settings-actions">
+                <button id="grant-mic-access" type="button">Grant Microphone Access</button>
+                <button id="refresh-mics" type="button" class="secondary-btn">Refresh Devices</button>
+              </div>
+              <label>
+                Available Microphones
+                <select id="microphone-select">
+                  <option value="">No microphone detected yet</option>
+                </select>
+              </label>
+              <div class="mic-level-wrap" aria-label="Microphone input level">
+                <div id="mic-level-bar" class="mic-level-bar"></div>
+              </div>
+              <div id="mic-status" class="muted small">Microphone permission not checked yet.</div>
+            </article>
+
+            <article class="settings-block">
+              <h3>Appearance</h3>
+              <label>
+                Theme
+                <select id="theme-select">
+                  <option value="system">System Default</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <div id="theme-status" class="muted small">Theme follows system by default.</div>
+            </article>
+
+            <article class="settings-block">
+              <h3>Date & Time</h3>
+              <label>
+                Time Zone
+                <select id="timezone-select">
+                  <option value="system">System Time Zone</option>
+                  <option value="Atlantic/Reykjavik">Atlantic/Reykjavik</option>
+                  <option value="UTC">UTC</option>
+                  <option value="Europe/London">Europe/London</option>
+                  <option value="America/New_York">America/New_York</option>
+                  <option value="America/Chicago">America/Chicago</option>
+                  <option value="America/Los_Angeles">America/Los_Angeles</option>
+                </select>
+              </label>
+              <label>
+                Time Format
+                <select id="time-format-select">
+                  <option value="12">12-hour</option>
+                  <option value="24">24-hour</option>
+                </select>
+              </label>
+              <label>
+                Default New Trade Date
+                <input id="default-trade-date" type="date" />
+              </label>
+              <div id="datetime-preview" class="muted small">Preview: --</div>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
